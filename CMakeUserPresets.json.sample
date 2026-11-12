@@ -1,0 +1,20 @@
+{
+    "configurePresets": [
+        {
+            "name": "base_config",
+            "environment": {
+                "VCPKG_ROOT": "<path to vcpkg>"
+            },
+            "hidden": true
+        },
+        {
+            "name": "debug",
+            "inherits": [ "base_config", "vcpkg-debug" ]
+        },
+        {
+            "name": "release",
+            "inherits": [ "base_config", "vcpkg" ]
+        }
+    ],
+    "version": 2
+}
