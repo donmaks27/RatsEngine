@@ -14,21 +14,21 @@ namespace engine::utils
     constexpr delegate_handler_t invalid_delegate_handler = std::numeric_limits<delegate_handler_t>::max();
 
     template<typename... Args>
-    class delegate
+    class base_delegate
     {
+    protected:
+        base_delegate() = default;
+        ~base_delegate() = default;
     public:
+        base_delegate(const base_delegate&) = delete;
+        base_delegate(base_delegate&&) = delete;
+
+        base_delegate& operator=(const base_delegate&) = delete;
+        base_delegate& operator=(base_delegate&&) noexcept = delete;
 
         using callback_t = eastl::function<void(Args...)>;
         template<typename T>
         using method_pointer_t = void (T::*)(Args...);
-
-        delegate() = default;
-        delegate(const delegate&) = delete;
-        delegate(delegate&&) = delete;
-        ~delegate() = default;
-
-        delegate& operator=(const delegate&) = delete;
-        delegate& operator=(delegate&&) noexcept = delete;
 
         delegate_handler_t bind(callback_t&& func)
         {
@@ -72,7 +72,6 @@ namespace engine::utils
                     if (i != m_methodPointers.end())
                     {
                         auto* o = static_cast<T*>(i->object);
-                        //auto m = reinterpret_cast<method_pointer_t<T>>(i->methodPointer.data());
                         method_pointer_t<T> m;
                         std::memcpy(&m, i->methodPointer.data(), i->methodPointerSize);
                         (o->*m)(std::forward<Args>(args)...);
@@ -126,7 +125,9 @@ namespace engine::utils
             }
         }
 
-        void invoke(Args&&... args) const
+    protected:
+
+        void _invoke(Args... args) const
         {
             update_callbacks();
 
@@ -254,4 +255,70 @@ namespace engine::utils
             }
         }
     };
+
+    template<typename... Args>
+    class delegate final : public base_delegate<Args...>
+    {
+    public:
+        delegate() = default;
+        delegate(const delegate&) = delete;
+        delegate(delegate&&) = delete;
+        ~delegate() = default;
+
+        delegate& operator=(const delegate&) = delete;
+        delegate& operator=(delegate&&) = delete;
+
+        void invoke(Args... args) { _invoke(std::forward<Args>(args)...); }
+    };
 }
+
+#define RATS_ENGINE_DELEGATE_HELPER(DelegateName, ParamTypes, ParamNames, Params)   \
+    class DelegateName final : public engine::utils::base_delegate<ParamTypes>      \
+    {                                                                               \
+    public:                                                                         \
+        DelegateName() = default;                                                   \
+        DelegateName(const DelegateName&) = delete;                                 \
+        DelegateName(DelegateName&&) = delete;                                      \
+        ~DelegateName() = default;                                                  \
+        DelegateName& operator=(const DelegateName&) = delete;                      \
+        DelegateName& operator=(DelegateName&&) = delete;                           \
+        void invoke(Params) const { _invoke(ParamNames); }                          \
+    }
+#define RATS_ENGINE_DELEGATE_HELPER_CONCAT(...) __VA_ARGS__
+
+#define RATS_ENGINE_DELEGATE(DelegateName) RATS_ENGINE_DELEGATE_HELPER(DelegateName, , , )
+
+#define RATS_ENGINE_DELEGATE1(DelegateName, ArgType1, ArgName1) \
+    RATS_ENGINE_DELEGATE_HELPER(DelegateName,                   \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1),           \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgName1),           \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1 ArgName1)   \
+    )
+
+#define RATS_ENGINE_DELEGATE2(DelegateName, ArgType1, ArgName1, ArgType2, ArgName2) \
+    RATS_ENGINE_DELEGATE_HELPER(DelegateName,                                       \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1, ArgType2),                     \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgName1, ArgName2),                     \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1 ArgName1, ArgType2 ArgName2)    \
+    )
+
+#define RATS_ENGINE_DELEGATE3(DelegateName, ArgType1, ArgName1, ArgType2, ArgName2, ArgType3, ArgName3) \
+    RATS_ENGINE_DELEGATE_HELPER(DelegateName,                                                           \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1, ArgType2, ArgType3),                               \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgName1, ArgName2, ArgName3),                               \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1 ArgName1, ArgType2 ArgName2, ArgType3 ArgName3)     \
+    )
+
+#define RATS_ENGINE_DELEGATE4(DelegateName, ArgType1, ArgName1, ArgType2, ArgName2, ArgType3, ArgName3, ArgType4, ArgName4) \
+    RATS_ENGINE_DELEGATE_HELPER(DelegateName,                                                                               \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1, ArgType2, ArgType3, ArgType4),                                         \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgName1, ArgName2, ArgName3, ArgName4),                                         \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1 ArgName1, ArgType2 ArgName2, ArgType3 ArgName3, ArgType4 ArgName4)      \
+    )
+
+#define RATS_ENGINE_DELEGATE5(DelegateName, ArgType1, ArgName1, ArgType2, ArgName2, ArgType3, ArgName3, ArgType4, ArgName4, ArgType5, ArgName5) \
+    RATS_ENGINE_DELEGATE_HELPER(DelegateName,                                                                                                   \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1, ArgType2, ArgType3, ArgType4, ArgType5),                                                   \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgName1, ArgName2, ArgName3, ArgName4, ArgName5),                                                   \
+        RATS_ENGINE_DELEGATE_HELPER_CONCAT(ArgType1 ArgName1, ArgType2 ArgName2, ArgType3 ArgName3, ArgType4 ArgName4, ArgType5 ArgName5)       \
+    )
