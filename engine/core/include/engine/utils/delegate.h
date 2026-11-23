@@ -1,0 +1,257 @@
+#pragma once
+
+#include <engine/core.h>
+
+#include <EASTL/functional.h>
+#include <EASTL/array.h>
+#include <EASTL/vector.h>
+
+#include <limits>
+
+namespace engine::utils
+{
+    using delegate_handler_t = std::uint32_t;
+    constexpr delegate_handler_t invalid_delegate_handler = std::numeric_limits<delegate_handler_t>::max();
+
+    template<typename... Args>
+    class delegate
+    {
+    public:
+
+        using callback_t = eastl::function<void(Args...)>;
+        template<typename T>
+        using method_pointer_t = void (T::*)(Args...);
+
+        delegate() = default;
+        delegate(const delegate&) = delete;
+        delegate(delegate&&) = delete;
+        ~delegate() = default;
+
+        delegate& operator=(const delegate&) = delete;
+        delegate& operator=(delegate&&) noexcept = delete;
+
+        delegate_handler_t bind(callback_t&& func)
+        {
+            if (func == nullptr) [[unlikely]]
+            {
+                return invalid_delegate_handler;
+            }
+
+            const auto handler = get_next_handler();
+            m_callbacks.push_back(callback_info{
+                .callback = std::forward<callback_t>(func),
+                .handler = handler
+            });
+            m_hasNewCallbacks = true;
+            return handler;
+        }
+        template<typename T>
+        delegate_handler_t bind(T* object, method_pointer_t<T> method)
+        {
+            if (object == nullptr) [[unlikely]]
+            {
+                return invalid_delegate_handler;
+            }
+
+            const auto methodIter = find_method_info(object, method);
+            if (methodIter != m_methodPointers.end())
+            {
+                return methodIter->handler;
+            }
+
+            const auto handler = get_next_handler();
+            auto& pointerInfo = m_methodPointers.push_back();
+            pointerInfo.object = object;
+            pointerInfo.handler = handler;
+            pointerInfo.methodPointerSize = sizeof(method);
+            std::memcpy(pointerInfo.methodPointer.data(), reinterpret_cast<const std::byte*>(&method), pointerInfo.methodPointerSize);
+
+            m_callbacks.push_back(callback_info{
+                .callback = [this, handler](Args... args) {
+                    const auto i = find_method_info(handler);
+                    if (i != m_methodPointers.end())
+                    {
+                        auto* o = static_cast<T*>(i->object);
+                        //auto m = reinterpret_cast<method_pointer_t<T>>(i->methodPointer.data());
+                        method_pointer_t<T> m;
+                        std::memcpy(&m, i->methodPointer.data(), i->methodPointerSize);
+                        (o->*m)(std::forward<Args>(args)...);
+                    }
+                },
+                .handler = handler
+            });
+            m_hasNewCallbacks = true;
+            return handler;
+        }
+
+        [[nodiscard]] bool is_bind(const delegate_handler_t handler) const
+        {
+            const auto iter = find_callback_info(handler);
+            return (iter != m_callbacks.end()) && !iter->pendingRemove;
+        }
+        template<typename T>
+        [[nodiscard]] bool is_bind(T* object, method_pointer_t<T> method) const
+        {
+            const auto methodIter = find_method_info(object, method);
+            if (methodIter == m_methodPointers.end())
+            {
+                return false;
+            }
+            return is_bind(methodIter->handler);
+        }
+
+        void unbind(const delegate_handler_t handler)
+        {
+            const auto iter = find_callback_info(handler);
+            if (iter != m_callbacks.end())
+            {
+                iter->pendingRemove = true;
+                m_hasPendingRemoveCallbacks = true;
+            }
+        }
+        template<typename T>
+        void unbind(T* object, method_pointer_t<T> method)
+        {
+            const auto methodIter = find_method_info(object, method);
+            if (methodIter == m_methodPointers.end())
+            {
+                return;
+            }
+
+            const auto iter = find_callback_info(methodIter->handler);
+            if (iter != m_callbacks.end())
+            {
+                iter->pendingRemove = true;
+                m_hasPendingRemoveCallbacks = true;
+            }
+        }
+
+        void invoke(Args&&... args) const
+        {
+            update_callbacks();
+
+            const auto callbackCount = m_callbacks.size();
+            for (std::size_t index = 0; index < callbackCount; index++)
+            {
+                const auto& info = m_callbacks[index];
+                if (info.invokable && !info.pendingRemove)
+                {
+                    m_callbacks[index].callback(std::forward<Args>(args)...);
+                }
+            }
+        }
+
+    private:
+
+        struct callback_info
+        {
+            callback_t callback;
+            delegate_handler_t handler = invalid_delegate_handler;
+
+            bool invokable = false;
+            bool pendingRemove = false;
+        };
+
+        struct method_pointer_info
+        {
+            alignas(max_pmf_align)
+            eastl::array<std::byte, max_pmf_size> methodPointer;
+            void* object = nullptr;
+            delegate_handler_t handler = invalid_delegate_handler;
+            std::uint8_t methodPointerSize = 0;
+
+            template<typename T>
+            [[nodiscard]] bool equal(const T* otherObject, const method_pointer_t<T>& otherMethod) const
+            {
+                if ((object != otherObject) || (methodPointerSize != sizeof(otherMethod)))
+                {
+                    return false;
+                }
+                return std::memcmp(methodPointer.data(), reinterpret_cast<const std::byte*>(&otherMethod), sizeof(otherMethod)) == 0;
+            }
+        };
+
+        // These vectors always sorted by handler
+        mutable eastl::vector<callback_info> m_callbacks;
+        mutable eastl::vector<method_pointer_info> m_methodPointers;
+
+        mutable bool m_hasNewCallbacks = false;
+        mutable bool m_hasPendingRemoveCallbacks = false;
+
+
+        [[nodiscard]] delegate_handler_t get_next_handler() const
+        {
+            const auto lastHandler = !m_callbacks.empty() ? m_callbacks.back().handler : invalid_delegate_handler;
+            RATS_ENGINE_ASSERT(m_callbacks.empty() || (lastHandler != invalid_delegate_handler));
+            return lastHandler + 1;
+        }
+
+        [[nodiscard]] decltype(m_callbacks)::const_iterator find_callback_info(const delegate_handler_t handler) const
+        {
+            const auto iter = eastl::lower_bound(m_callbacks.begin(), m_callbacks.end(), handler,
+                [](const callback_info& info, const delegate_handler_t h) {
+                    return info.handler < h;
+                });
+            return (iter != m_callbacks.end()) && (iter->handler == handler) ? iter : m_callbacks.end();
+        }
+        [[nodiscard]] decltype(m_callbacks)::iterator find_callback_info(const delegate_handler_t handler)
+        {
+            const auto iter = eastl::lower_bound(m_callbacks.begin(), m_callbacks.end(), handler,
+                [](const callback_info& info, const delegate_handler_t h) {
+                    return info.handler < h;
+                });
+            return (iter != m_callbacks.end()) && (iter->handler == handler) ? iter : m_callbacks.end();
+        }
+
+        [[nodiscard]] decltype(m_methodPointers)::const_iterator find_method_info(const delegate_handler_t handler) const
+        {
+            const auto iter = eastl::lower_bound(m_methodPointers.begin(), m_methodPointers.end(), handler,
+                [](const method_pointer_info& info, const delegate_handler_t h) {
+                    return info.handler < h;
+                });
+            return (iter != m_methodPointers.end()) && (iter->handler == handler) ? iter : m_methodPointers.end();
+        }
+        template<typename T>
+        [[nodiscard]] decltype(m_methodPointers)::const_iterator find_method_info(const T* object, const method_pointer_t<T>& method) const
+        {
+            return eastl::find_if(m_methodPointers.begin(), m_methodPointers.end(),
+                [object, method](const method_pointer_info& info) {
+                    return info.equal(object, method);
+                });
+        }
+
+        void update_callbacks() const
+        {
+            if (m_hasPendingRemoveCallbacks)
+            {
+                auto methodIter = m_methodPointers.begin();
+                for (auto iter = m_callbacks.begin(); iter != m_callbacks.end(); ++iter)
+                {
+                    if (!iter->pendingRemove)
+                    {
+                        continue;
+                    }
+
+                    const auto methodIter1 = eastl::find_if(methodIter, m_methodPointers.end(), [h = iter->handler](const method_pointer_info& info) {
+                        return info.handler == h;
+                    });
+                    if (methodIter1 != m_methodPointers.end())
+                    {
+                        methodIter = m_methodPointers.erase(methodIter1);
+                    }
+                    iter = m_callbacks.erase(iter);
+                }
+
+                m_hasPendingRemoveCallbacks = false;
+            }
+            if (m_hasNewCallbacks)
+            {
+                for (auto& info : m_callbacks)
+                {
+                    info.invokable = true;
+                }
+                m_hasNewCallbacks = false;
+            }
+        }
+    };
+}
