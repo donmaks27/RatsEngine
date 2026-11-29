@@ -40,6 +40,7 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/utils/log.h"
 	"include/engine/utils/uuid.h"
 	"include/engine/utils/id.h"
+	"include/engine/utils/super_t.h"
 	"include/engine/utils/type_storage.h"
 	"include/engine/utils/delegate.h"
 	"include/engine/utils/macro/defer.h")
