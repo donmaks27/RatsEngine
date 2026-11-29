@@ -1,13 +1,13 @@
 #pragma once
 
 #include <engine/core.h>
-#include <engine/service.h>
+#include <engine/service_old.h>
 
 #include <engine/render/render_api.h>
 
 namespace engine
 {
-    class RATS_ENGINE_EXPORT render_service : public service
+    class RATS_ENGINE_EXPORT render_service : public service_old
     {
         RATS_ENGINE_BASE_SERVICE(render_service, "render")
 

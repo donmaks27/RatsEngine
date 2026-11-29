@@ -1,7 +1,7 @@
 #pragma once
 
 #include <engine/core.h>
-#include <engine/service.h>
+#include <engine/service_old.h>
 
 #include <engine/render/render_api.h>
 #include <engine/render/surface_id.h>
@@ -12,7 +12,7 @@ namespace engine
 {
 	class surface_backend_service;
 
-	class RATS_ENGINE_EXPORT surface_service : public service
+	class RATS_ENGINE_EXPORT surface_service : public service_old
 	{
 		RATS_ENGINE_BASE_SERVICE(surface_service, "surface")
 
@@ -60,7 +60,7 @@ namespace engine
 		eastl::vector_map<surface_id, surface_data> m_surfaces;
 	};
 
-	class surface_backend_service : public service
+	class surface_backend_service : public service_old
 	{
 		RATS_ENGINE_BASE_SERVICE(surface_backend_service, "surface_backend")
 

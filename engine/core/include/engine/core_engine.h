@@ -3,7 +3,7 @@
 #include <engine/core.h>
 
 #include <engine/events.h>
-#include <engine/service.h>
+#include <engine/service_old.h>
 #include <engine/render/render_api.h>
 
 #include <EASTL/array.h>
@@ -41,7 +41,7 @@ namespace engine
 
     protected:
 
-        virtual void register_services(registration::service_storage& storage);
+        virtual void register_services(registration_old::service_storage& storage);
 
     private:
 
@@ -52,15 +52,15 @@ namespace engine
         engine_config m_engineConfig;
         event_bus m_engineEventBus;
 
-        eastl::array<service*, std::numeric_limits<service_type>::max()> m_serviceInstances{};
-        eastl::vector<service_type> m_serviceInitOrder;
+        eastl::array<service_old*, std::numeric_limits<service_old_type>::max()> m_serviceInstances{};
+        eastl::vector<service_old_type> m_serviceInitOrder;
 
         bool m_engineStarted = false;
         bool m_signalShutdown = false;
 
 
         [[nodiscard]] bool init_engine();
-        [[nodiscard]] bool init_services(registration::service_storage& storage);
+        [[nodiscard]] bool init_services(registration_old::service_storage& storage);
 
         void clear_engine();
     };

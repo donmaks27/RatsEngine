@@ -66,11 +66,11 @@ namespace engine
     {
         m_engineStarted = true;
 
-        registration::service_storage storage;
+        registration_old::service_storage storage;
         register_services(storage);
         return init_services(storage);
     }
-    void core_engine::register_services(registration::service_storage& storage)
+    void core_engine::register_services(registration_old::service_storage& storage)
     {
         storage.register_service<surface_service>()
             .allocator(allocate_surface_service)
@@ -81,9 +81,9 @@ namespace engine
         storage.register_service<render_service>()
             .allocator(allocate_render_service);
     }
-    bool core_engine::init_services(registration::service_storage& storage)
+    bool core_engine::init_services(registration_old::service_storage& storage)
     {
-        eastl::vector_map<service_type, eastl::vector_set<service_type>> dependencies;
+        eastl::vector_map<service_old_type, eastl::vector_set<service_old_type>> dependencies;
         using dep_value_t = decltype(dependencies)::value_type;
         for (const auto& [type, service] : storage.m_services)
         {
@@ -98,7 +98,7 @@ namespace engine
             }
         }
 
-        eastl::vector<service_type> tempServiceList;
+        eastl::vector<service_old_type> tempServiceList;
         while (!dependencies.empty())
         {
             auto serviceWithoutDeps = dependencies | std::views::filter([](const dep_value_t& pair) {
@@ -127,7 +127,7 @@ namespace engine
         for (const auto& [type, info] : storage.m_services)
         {
             const auto& allocator = info.m_allocator;
-            service* instance = allocator != nullptr ? allocator() : nullptr;
+            service_old* instance = allocator != nullptr ? allocator() : nullptr;
             if (instance == nullptr)
             {
                 Log.fatal("Failed to allocate some service!");
@@ -135,7 +135,7 @@ namespace engine
             }
             m_serviceInstances[type] = instance;
         }
-        const bool initSuccess = std::ranges::all_of(m_serviceInitOrder, [this](const service_type type) {
+        const bool initSuccess = std::ranges::all_of(m_serviceInitOrder, [this](const service_old_type type) {
             return m_serviceInstances[type]->service_init();
         });
         if (!initSuccess)
