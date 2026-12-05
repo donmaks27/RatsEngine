@@ -2,7 +2,7 @@
 
 #include <engine/core.h>
 
-namespace engine
+namespace engine::utils
 {
     template<typename T>
     struct enable_super_t

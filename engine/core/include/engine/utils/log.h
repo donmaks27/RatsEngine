@@ -35,7 +35,7 @@ namespace engine::log
     template<typename... Args>
     void fatal(fmt::format_string<Args...> fmtStr, Args&&... args) { log::print(type::fatal, fmtStr, std::forward<Args>(args)...); }
 
-    class RATS_ENGINE_EXPORT logger
+    class RATS_ENGINE_EXPORT logger final
     {
     public:
         constexpr logger() = default;
@@ -68,8 +68,11 @@ namespace engine::log
             }
         }
         constexpr logger(const logger&) = default;
+        constexpr logger(logger&&) noexcept = default;
+        constexpr ~logger() = default;
 
         constexpr logger& operator=(const logger&) = default;
+        constexpr logger& operator=(logger&&) noexcept = default;
 
         void print(const type t, std::string_view msg) const { log::print(t, "{}{}", m_prefix, msg); }
         template<typename... Args>

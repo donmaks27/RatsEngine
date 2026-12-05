@@ -32,7 +32,7 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/core_engine.h"
 	"include/engine/events.h"
 	"include/engine/engine_event_listener.h"
-	"include/engine/service.h"
+	"include/engine/service_old.h"
 	"include/engine/render/render_api.h"
 	"include/engine/render/render_service.h"
 	"include/engine/render/surface_id.h"
@@ -48,7 +48,7 @@ list(APPEND RATS_ENGINE_PRIVATE_HEADERS
 	"private/engine/render/window_service.h")
 list(APPEND RATS_ENGINE_SRC_FILES
 	"src/core_engine.cpp"
-	"src/service.cpp"
+	"src/service_old.cpp"
 	"src/render/render_service.cpp"
 	"src/render/surface_service.cpp"
 	"src/render/window_service.cpp")
@@ -100,7 +100,9 @@ if(${RATS_ENGINE_GLFW_ENABLE})
 
 endif()
 
-add_library(rats-engine SHARED)
+add_library(rats-engine SHARED
+	src/service.cpp
+	include/engine/service.h)
 target_link_libraries(rats-engine
 	PUBLIC ${RATS_ENGINE_PUBLIC_LIBS}
 	PRIVATE ${RATS_ENGINE_PRIVATE_LIBS})
