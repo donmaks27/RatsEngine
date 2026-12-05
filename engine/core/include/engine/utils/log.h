@@ -12,7 +12,9 @@ namespace engine::log
     template<typename... Args>
     void print(const type t, fmt::format_string<Args...> fmtStr, Args&&... args)
     {
-        log::print(t, fmt::format(fmtStr, std::forward<Args>(args)...));
+        fmt::memory_buffer buffer;
+        fmt::format_to(std::back_inserter(buffer), fmtStr, std::forward<Args>(args)...);
+        log::print(t, std::string_view(buffer.data(), buffer.size()));
     }
 
     inline void log(const std::string_view msg) { log::print(type::log, msg); }
@@ -74,9 +76,20 @@ namespace engine::log
         constexpr logger& operator=(const logger&) = default;
         constexpr logger& operator=(logger&&) noexcept = default;
 
-        void print(const type t, std::string_view msg) const { log::print(t, "{}{}", m_prefix, msg); }
+        void print(const type t, std::string_view msg) const
+        {
+            fmt::memory_buffer buffer;
+            fmt::format_to(std::back_inserter(buffer), "{}{}", m_prefix, msg);
+            log::print(t, std::string_view(buffer.data(), buffer.size()));
+        }
         template<typename... Args>
-        void print(const type t, fmt::format_string<Args...> fmtStr, Args&&... args) const { this->print(t, fmt::format(fmtStr, std::forward<Args>(args)...)); }
+        void print(const type t, fmt::format_string<Args...> fmtStr, Args&&... args) const
+        {
+            fmt::memory_buffer buffer;
+            fmt::format_to(std::back_inserter(buffer), "{}", m_prefix);
+            fmt::format_to(std::back_inserter(buffer), fmtStr, std::forward<Args>(args)...);
+            log::print(t, std::string_view(buffer.data(), buffer.size()));
+        }
 
         void log(const std::string_view msg) const { print(type::log, msg); }
         template<typename... Args>
