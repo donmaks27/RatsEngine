@@ -16,7 +16,7 @@ namespace engine
         render_api renderApi = render_api::vulkan;
     };
 
-    class RATS_ENGINE_EXPORT core_engine
+    class RATS_ENGINE_EXPORT core_engine : public log::logger_container
     {
     protected:
         explicit core_engine(engine_config&& cfg);
@@ -46,8 +46,6 @@ namespace engine
     private:
 
         static core_engine* Instance;
-
-        const log::logger Log = logger_engine();
 
         engine_config m_engineConfig;
         event_bus m_engineEventBus;

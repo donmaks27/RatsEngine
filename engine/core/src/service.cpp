@@ -4,7 +4,7 @@ namespace engine
 {
     bool service::init_service()
     {
-        m_serviceLogger = create_service_logger();
+        set_logger(create_service_logger());
         return true;
     }
 

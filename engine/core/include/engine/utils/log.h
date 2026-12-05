@@ -115,4 +115,44 @@ namespace engine::log
 
         std::string m_prefix;
     };
+
+    class RATS_ENGINE_EXPORT logger_container
+    {
+    protected:
+
+        constexpr logger_container() = default;
+        constexpr logger_container(const logger_container&) = default;
+        constexpr logger_container(logger_container&&) noexcept = default;
+        constexpr ~logger_container() = default;
+
+        constexpr logger_container& operator=(const logger_container&) = default;
+        constexpr logger_container& operator=(logger_container&&) noexcept = default;
+
+        void set_logger(logger l) { m_logger = std::move(l); }
+        [[nodiscard]] const log::logger& logger() const { return m_logger; }
+
+        void log(const std::string_view msg) const { m_logger.log(msg); }
+        template<typename... Args>
+        void log(fmt::format_string<Args...> fmtStr, Args&&... args) const { m_logger.log(fmtStr, std::forward<Args>(args)...); }
+
+        void log_info(const std::string_view msg) const { m_logger.info(msg); }
+        template<typename... Args>
+        void log_info(fmt::format_string<Args...> fmtStr, Args&&... args) const { m_logger.info(fmtStr, std::forward<Args>(args)...); }
+
+        void log_warning(const std::string_view msg) const { m_logger.warning(msg); }
+        template<typename... Args>
+        void log_warning(fmt::format_string<Args...> fmtStr, Args&&... args) const { m_logger.warning(fmtStr, std::forward<Args>(args)...); }
+
+        void log_error(const std::string_view msg) const { m_logger.error(msg); }
+        template<typename... Args>
+        void log_error(fmt::format_string<Args...> fmtStr, Args&&... args) const { m_logger.error(fmtStr, std::forward<Args>(args)...); }
+
+        void log_fatal(const std::string_view msg) const { m_logger.fatal(msg); }
+        template<typename... Args>
+        void log_fatal(fmt::format_string<Args...> fmtStr, Args&&... args) const { m_logger.fatal(fmtStr, std::forward<Args>(args)...); }
+
+    private:
+
+        log::logger m_logger;
+    };
 }

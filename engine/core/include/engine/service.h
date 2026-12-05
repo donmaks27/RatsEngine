@@ -6,7 +6,7 @@
 
 namespace engine
 {
-    class service : public utils::enable_super_t<service>
+    class service : public utils::enable_super_t<service>, public log::logger_container
     {
     protected:
         service() = default;
@@ -18,17 +18,11 @@ namespace engine
         service& operator=(const service&) = delete;
         service& operator=(service&&) = delete;
 
-        [[nodiscard]] const log::logger& logger() const { return m_serviceLogger; }
-
     protected:
 
         [[nodiscard]] virtual log::logger create_service_logger() { return log::logger{"service"}; }
 
         [[nodiscard]] virtual bool init_service();
         virtual void clear_service();
-
-    private:
-
-        log::logger m_serviceLogger;
     };
 }
