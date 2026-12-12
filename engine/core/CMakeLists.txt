@@ -32,6 +32,7 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/core_engine.h"
 	"include/engine/events.h"
 	"include/engine/engine_event_listener.h"
+	"include/engine/service.h"
 	"include/engine/service_old.h"
 	"include/engine/render/render_api.h"
 	"include/engine/render/render_service.h"
@@ -40,6 +41,7 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/utils/log.h"
 	"include/engine/utils/uuid.h"
 	"include/engine/utils/id.h"
+	"include/engine/utils/type_id.h"
 	"include/engine/utils/super_t.h"
 	"include/engine/utils/type_storage.h"
 	"include/engine/utils/delegate.h"
@@ -48,6 +50,7 @@ list(APPEND RATS_ENGINE_PRIVATE_HEADERS
 	"private/engine/render/window_service.h")
 list(APPEND RATS_ENGINE_SRC_FILES
 	"src/core_engine.cpp"
+	"src/service.cpp"
 	"src/service_old.cpp"
 	"src/render/render_service.cpp"
 	"src/render/surface_service.cpp"
@@ -55,6 +58,7 @@ list(APPEND RATS_ENGINE_SRC_FILES
 list(APPEND RATS_ENGINE_SRC_FILES_NO_PCH
 	"src/utils/eastl_operator_new.cpp"
 	"src/utils/log.cpp"
+	"src/utils/type_id.cpp"
 	"src/utils/uuid.cpp")
 
 if(${RATS_ENGINE_VULKAN_ENABLE})
@@ -100,9 +104,7 @@ if(${RATS_ENGINE_GLFW_ENABLE})
 
 endif()
 
-add_library(rats-engine SHARED
-	src/service.cpp
-	include/engine/service.h)
+add_library(rats-engine SHARED)
 target_link_libraries(rats-engine
 	PUBLIC ${RATS_ENGINE_PUBLIC_LIBS}
 	PRIVATE ${RATS_ENGINE_PRIVATE_LIBS})
