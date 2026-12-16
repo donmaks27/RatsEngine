@@ -37,13 +37,13 @@ namespace engine::utils
         template<typename T>
         method_ptr& operator=(method_type<T> method)
         {
-            set_method<T>(method);
+            set(method);
             return *this;
         }
         template<typename T>
         method_ptr& operator=(const_method_type<T> method)
         {
-            set_method<const T>(method);
+            set(method);
             return *this;
         }
 
@@ -60,8 +60,8 @@ namespace engine::utils
 
         void set(std::nullptr_t)
         {
+            m_methodPointer.fill(static_cast<std::byte>(0));
             m_callback = nullptr;
-            m_constCallback = nullptr;
         }
         template<typename T>
         void set(method_type<T> method) { set_method<T>(method); }
@@ -74,21 +74,20 @@ namespace engine::utils
             {
                 std::abort();
             }
-            return m_callback(instance, m_methodPointer.data(), std::forward<Args>(args)...);
+            return m_callback(instance, false, m_methodPointer.data(), std::forward<Args>(args)...);
         }
         RetType invoke(const void* instance, Args... args) const
         {
-            if (!m_constCallback)
+            if (!m_callback)
             {
                 std::abort();
             }
-            return m_constCallback(instance, m_methodPointer.data(), std::forward<Args>(args)...);
+            return m_callback(instance, true, m_methodPointer.data(), std::forward<Args>(args)...);
         }
 
     private:
 
-        using callback_t = RetType(void*, const std::byte*, Args...);
-        using const_callback_t = RetType(const void*, const std::byte*, Args...);
+        using callback_t = RetType(const void*, bool, const std::byte*, Args...);
 
         template<typename T, typename Method>
         void set_method(Method method)
@@ -97,32 +96,35 @@ namespace engine::utils
             if (method == nullptr)
             {
                 m_callback = nullptr;
-                m_constCallback = nullptr;
                 return;
             }
-            std::memcpy(m_methodPointer.data(), &method, sizeof(method));
-            m_callback = [](void* object, const std::byte* data, Args... args) -> RetType {
-                Method stored;
-                std::memcpy(&stored, data, sizeof(stored));
-                return (static_cast<T*>(object)->*stored)(std::forward<Args>(args)...);
+            std::memcpy(m_methodPointer.data(), &method, sizeof(Method));
+            if constexpr (std::size(m_methodPointer) > sizeof(Method))
+            {
+                std::memset(m_methodPointer.data() + sizeof(Method), 0, std::size(m_methodPointer) - sizeof(Method));
+            }
+            m_callback = [](const void* instance, const bool isConst, const std::byte* methodData, Args... args) -> RetType {
+                T* object;
+                if constexpr (std::is_const_v<T>)
+                {
+                    object = static_cast<T*>(instance);
+                }
+                else
+                {
+                    if (isConst)
+                    {
+                        std::abort();
+                    }
+                    object = static_cast<T*>(const_cast<void*>(instance));
+                }
+                Method objectMethod;
+                std::memcpy(&objectMethod, methodData, sizeof(objectMethod));
+                return (object->*objectMethod)(std::forward<Args>(args)...);
             };
-            if constexpr (std::is_const_v<T>)
-            {
-                m_constCallback = [](const void* object, const std::byte* data, Args... args) -> RetType {
-                    Method stored;
-                    std::memcpy(&stored, data, sizeof(stored));
-                    return (static_cast<T*>(object)->*stored)(std::forward<Args>(args)...);
-                };
-            }
-            else
-            {
-                m_constCallback = nullptr;
-            }
         }
 
         alignas(max_pmf_align)
         eastl::array<std::byte, max_pmf_size> m_methodPointer;
         callback_t* m_callback = nullptr;
-        const_callback_t* m_constCallback = nullptr;
     };
 }
