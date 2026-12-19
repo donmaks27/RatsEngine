@@ -44,6 +44,7 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/utils/type_id.h"
 	"include/engine/utils/super_t.h"
 	"include/engine/utils/type_storage.h"
+	"include/engine/utils/method_ptr.h"
 	"include/engine/utils/delegate.h"
 	"include/engine/utils/macro/defer.h")
 list(APPEND RATS_ENGINE_PRIVATE_HEADERS

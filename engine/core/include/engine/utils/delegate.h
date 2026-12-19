@@ -1,12 +1,13 @@
 #pragma once
 
 #include <engine/core.h>
+#include <engine/utils/method_ptr.h>
 
 #include <EASTL/functional.h>
-#include <EASTL/array.h>
 #include <EASTL/vector.h>
 
 #include <limits>
+#include <type_traits>
 
 namespace engine::utils
 {
@@ -29,6 +30,8 @@ namespace engine::utils
         using callback_t = eastl::function<void(Args...)>;
         template<typename T>
         using method_pointer_t = void (T::*)(Args...);
+        template<typename T>
+        using const_method_pointer_t = void (T::*)(Args...) const;
 
         delegate_handler_t bind(callback_t&& func)
         {
@@ -48,39 +51,12 @@ namespace engine::utils
         template<typename T>
         delegate_handler_t bind(T* object, method_pointer_t<T> method)
         {
-            if (object == nullptr) [[unlikely]]
-            {
-                return invalid_delegate_handler;
-            }
-
-            const auto methodIter = find_method_info(object, method);
-            if (methodIter != m_methodPointers.end())
-            {
-                return methodIter->handler;
-            }
-
-            const auto handler = get_next_handler();
-            auto& pointerInfo = m_methodPointers.push_back();
-            pointerInfo.object = object;
-            pointerInfo.handler = handler;
-            pointerInfo.methodPointerSize = sizeof(method);
-            std::memcpy(pointerInfo.methodPointer.data(), reinterpret_cast<const std::byte*>(&method), pointerInfo.methodPointerSize);
-
-            m_callbacks.push_back(callback_info{
-                .callback = [this, handler](Args... args) {
-                    const auto i = find_method_info(handler);
-                    if (i != m_methodPointers.end())
-                    {
-                        auto* o = static_cast<T*>(i->object);
-                        method_pointer_t<T> m;
-                        std::memcpy(&m, i->methodPointer.data(), i->methodPointerSize);
-                        (o->*m)(std::forward<Args>(args)...);
-                    }
-                },
-                .handler = handler
-            });
-            m_hasNewCallbacks = true;
-            return handler;
+            return bind_method(object, method);
+        }
+        template<typename T>
+        delegate_handler_t bind(const T* object, const_method_pointer_t<T> method)
+        {
+            return bind_method(object, method);
         }
 
         [[nodiscard]] bool is_bind(const delegate_handler_t handler) const
@@ -98,6 +74,12 @@ namespace engine::utils
             }
             return is_bind(methodIter->handler);
         }
+        template<typename T>
+        [[nodiscard]] bool is_bind(const T* object, const_method_pointer_t<T> method) const
+        {
+            const auto methodIter = find_method_info(object, method);
+            return methodIter != m_methodPointers.end() && is_bind(methodIter->handler);
+        }
 
         void unbind(const delegate_handler_t handler)
         {
@@ -112,16 +94,18 @@ namespace engine::utils
         void unbind(T* object, method_pointer_t<T> method)
         {
             const auto methodIter = find_method_info(object, method);
-            if (methodIter == m_methodPointers.end())
+            if (methodIter != m_methodPointers.end())
             {
-                return;
+                unbind(methodIter->handler);
             }
-
-            const auto iter = find_callback_info(methodIter->handler);
-            if (iter != m_callbacks.end())
+        }
+        template<typename T>
+        void unbind(const T* object, const_method_pointer_t<T> method)
+        {
+            const auto methodIter = find_method_info(object, method);
+            if (methodIter != m_methodPointers.end())
             {
-                iter->pendingRemove = true;
-                m_hasPendingRemoveCallbacks = true;
+                unbind(methodIter->handler);
             }
         }
 
@@ -155,20 +139,14 @@ namespace engine::utils
 
         struct method_pointer_info
         {
-            alignas(max_pmf_align)
-            eastl::array<std::byte, max_pmf_size> methodPointer;
-            void* object = nullptr;
+            method_ptr<void, Args...> methodPointer;
+            const void* object = nullptr;
             delegate_handler_t handler = invalid_delegate_handler;
-            std::uint8_t methodPointerSize = 0;
 
-            template<typename T>
-            [[nodiscard]] bool equal(const T* otherObject, const method_pointer_t<T>& otherMethod) const
+            template<typename T, typename Method>
+            [[nodiscard]] bool equal(const T* otherObject, Method otherMethod) const
             {
-                if ((object != otherObject) || (methodPointerSize != sizeof(otherMethod)))
-                {
-                    return false;
-                }
-                return std::memcmp(methodPointer.data(), reinterpret_cast<const std::byte*>(&otherMethod), sizeof(otherMethod)) == 0;
+                return (object == otherObject) && (methodPointer == otherMethod);
             }
         };
 
@@ -212,8 +190,8 @@ namespace engine::utils
                 });
             return (iter != m_methodPointers.end()) && (iter->handler == handler) ? iter : m_methodPointers.end();
         }
-        template<typename T>
-        [[nodiscard]] decltype(m_methodPointers)::const_iterator find_method_info(const T* object, const method_pointer_t<T>& method) const
+        template<typename T, typename Method>
+        [[nodiscard]] decltype(m_methodPointers)::const_iterator find_method_info(const T* object, Method method) const
         {
             return eastl::find_if(m_methodPointers.begin(), m_methodPointers.end(),
                 [object, method](const method_pointer_info& info) {
@@ -221,15 +199,57 @@ namespace engine::utils
                 });
         }
 
+        template<typename T, typename Method>
+        delegate_handler_t bind_method(T* object, Method method)
+        {
+            if (object == nullptr || method == nullptr) [[unlikely]]
+            {
+                return invalid_delegate_handler;
+            }
+
+            const auto methodIter = find_method_info(object, method);
+            if (methodIter != m_methodPointers.end())
+            {
+                return methodIter->handler;
+            }
+
+            const auto handler = get_next_handler();
+            auto& pointerInfo = m_methodPointers.push_back();
+            pointerInfo.object = object;
+            pointerInfo.methodPointer = method;
+            pointerInfo.handler = handler;
+
+            m_callbacks.push_back(callback_info{
+                .callback = [this, handler](Args... args) {
+                    const auto i = find_method_info(handler);
+                    if (i != m_methodPointers.end())
+                    {
+                        if constexpr (std::is_const_v<T>)
+                        {
+                            i->methodPointer.invoke(static_cast<T*>(i->object), std::forward<Args>(args)...);
+                        }
+                        else
+                        {
+                            i->methodPointer.invoke(static_cast<T*>(const_cast<void*>(i->object)), std::forward<Args>(args)...);
+                        }
+                    }
+                },
+                .handler = handler
+            });
+            m_hasNewCallbacks = true;
+            return handler;
+        }
+
         void update_callbacks() const
         {
             if (m_hasPendingRemoveCallbacks)
             {
                 auto methodIter = m_methodPointers.begin();
-                for (auto iter = m_callbacks.begin(); iter != m_callbacks.end(); ++iter)
+                for (auto iter = m_callbacks.begin(); iter != m_callbacks.end();)
                 {
                     if (!iter->pendingRemove)
                     {
+                        ++iter;
                         continue;
                     }
 
@@ -268,7 +288,7 @@ namespace engine::utils
         delegate& operator=(const delegate&) = delete;
         delegate& operator=(delegate&&) = delete;
 
-        void invoke(Args... args) { _invoke(std::forward<Args>(args)...); }
+        void invoke(Args... args) { this->_invoke(std::forward<Args>(args)...); }
     };
 }
 
