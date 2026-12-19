@@ -2,6 +2,8 @@
 
 #include <engine/render/render_api.h>
 
+#include <ranges>
+
 namespace engine::vulkan
 {
 	namespace

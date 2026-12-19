@@ -1,8 +1,9 @@
 #pragma once
 
 #include <engine/core.h>
-
 #include <engine/utils/type_storage.h>
+
+#include <EASTL/vector.h>
 
 #include <functional>
 

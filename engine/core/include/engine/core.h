@@ -7,8 +7,6 @@
 #include <engine/utils/log.h>
 
 #include <cassert>
-#include <cstddef>
-#include <cstdint>
 
 namespace engine
 {

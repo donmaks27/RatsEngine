@@ -1,5 +1,6 @@
 #pragma once
 
+#include <EASTL/vector_map.h>
 #include <EASTL/vector_set.h>
 #include <vulkan/vulkan.hpp>
 
