@@ -1,12 +1,20 @@
 #pragma once
 
 #include <engine/core.h>
-
+#include <engine/utils/type_id.h>
 #include <engine/utils/super_t.h>
 
 namespace engine
 {
-    class service : public utils::enable_super_t<service>, public log::logger_container
+    class service;
+
+    template<typename T>
+    concept service_class = std::derived_from<T, service>;
+
+    template<typename T> requires service_class<T>
+    [[nodiscard]] utils::type_id service_type_id() { return utils::get_type_id<std::remove_cvref_t<T>>(); }
+
+    class RATS_ENGINE_EXPORT service : public utils::enable_super_t<service>, public log::logger_container
     {
     protected:
         service() = default;

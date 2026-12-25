@@ -41,4 +41,6 @@ namespace engine::utils
         static const type_id value = get_type_id(type_name<T>());
         return value;
     }
+
+    [[nodiscard]] RATS_ENGINE_EXPORT std::string_view get_type_name(type_id id);
 }
