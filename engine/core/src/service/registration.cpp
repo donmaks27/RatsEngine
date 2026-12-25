@@ -109,24 +109,6 @@ namespace engine
         PendingServiceInfoStorage.emplace_back(info);
         return true;
     }
-    void service_registry::unregister_service(const utils::type_id serviceType)
-    {
-        if (serviceType != utils::invalid_type_id)
-        {
-            const auto iter = std::ranges::find_if(PendingServiceInfoStorage,
-                [serviceType](const service_info& info) {
-                    return info.type() == serviceType;
-                });
-            if (iter != PendingServiceInfoStorage.end())
-            {
-                PendingServiceInfoStorage.erase(iter);
-            }
-            else if (ServiceRegistryInstance != nullptr)
-            {
-                ServiceRegistryInstance->remove_service(serviceType);
-            }
-        }
-    }
 
     service_registry::service_registry()
     {
@@ -171,26 +153,25 @@ namespace engine
         m_services[info.type()] = instance;
         return true;
     }
-    void service_registry::remove_service(const utils::type_id serviceType)
+    bool service_registry::initialize_services()
     {
-        const auto iter = m_services.find(serviceType);
-        if (iter != m_services.end())
+        for (const auto type : m_initOrder)
         {
-            delete iter->second;
-            iter->second = nullptr;
+            if (!m_services[type]->init_service())
+            {
+                Log.fatal("failed to initialize service {}", utils::get_type_name(type));
+                return false;
+            }
         }
+        return true;
     }
-
     void service_registry::clear_services()
     {
         for (const auto& [type, service] : m_services)
         {
+            service->clear_service();
             delete service;
         }
         m_services.clear();
-    }
-
-    bool service_registry::initialize_services()
-    {
     }
 }

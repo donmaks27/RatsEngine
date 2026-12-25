@@ -7,6 +7,7 @@
 namespace engine
 {
     class service;
+    class service_registry;
 
     template<typename T>
     concept service_class = std::derived_from<T, service>;
@@ -16,9 +17,10 @@ namespace engine
 
     class RATS_ENGINE_EXPORT service : public utils::enable_super_t<service>, public log::logger_container
     {
-    protected:
-        service() = default;
+        friend service_registry;
+
     public:
+        service() = default;
         service(const service&) = delete;
         service(service&&) = delete;
         virtual ~service() = default;

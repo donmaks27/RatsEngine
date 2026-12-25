@@ -9,7 +9,6 @@
 namespace engine
 {
     class engine;
-    class service_registry;
     class service_registration_base;
 
     class service_info final
@@ -108,16 +107,13 @@ namespace engine
         eastl::vector_map<utils::type_id, service*> m_services;
         eastl::vector<utils::type_id> m_initOrder;
         eastl::vector<utils::type_id> m_updateOrder;
-        bool m_servicesInitialized = false;
 
         static bool register_service(const service_info& info);
-        static void unregister_service(utils::type_id serviceType);
 
-        bool add_service(const service_info& info);
-        void remove_service(utils::type_id serviceType);
+        [[nodiscard]] bool add_service(const service_info& info);
+        [[nodiscard]] bool initialize_services();
         void clear_services();
 
-        bool initialize_services();
     };
 
     class service_registration_base
@@ -135,7 +131,7 @@ namespace engine
     public:
         service_registration_base(const service_registration_base&) = delete;
         service_registration_base(service_registration_base&&) = delete;
-        ~service_registration_base() { unregister_service(); }
+        ~service_registration_base() = default;
 
         service_registration_base& operator=(const service_registration_base&) = delete;
         service_registration_base& operator=(service_registration_base&&) = delete;
@@ -151,10 +147,6 @@ namespace engine
                 registrationCallback(m_info);
             }
             service_registry::register_service(m_info);
-        }
-        void unregister_service() const
-        {
-            service_registry::unregister_service(m_info.m_serviceType);
         }
     };
 
