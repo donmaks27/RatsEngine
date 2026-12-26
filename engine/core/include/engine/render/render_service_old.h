@@ -7,9 +7,9 @@
 
 namespace engine
 {
-    class RATS_ENGINE_EXPORT render_service : public service_old
+    class RATS_ENGINE_EXPORT render_service_old : public service_old
     {
-        RATS_ENGINE_BASE_SERVICE(render_service, "render")
+        RATS_ENGINE_BASE_SERVICE(render_service_old, "render")
 
     public:
 
@@ -21,6 +21,6 @@ namespace engine
         virtual void service_clear() override;
     };
 
-    [[nodiscard]] render_service* allocate_render_service_vulkan();
-    [[nodiscard]] render_service* allocate_render_service();
+    [[nodiscard]] render_service_old* allocate_render_service_vulkan();
+    [[nodiscard]] render_service_old* allocate_render_service();
 }

@@ -2,16 +2,16 @@
 
 #include <engine/core.h>
 #include <engine/render/vulkan/core.h>
-#include <engine/render/surface_service.h>
+#include <engine/render/surface_service_old.h>
 #include <engine/engine_event_listener.h>
 
 namespace engine
 {
-	class surface_vulkan_service final : public surface_service, public engine_event_listener
+	class surface_vulkan_service_old final : public surface_service_old, public engine_event_listener
 	{
-		friend surface_service* allocate_surface_service_vulkan();
+		friend surface_service_old* allocate_surface_service_vulkan();
 
-		RATS_ENGINE_SERVICE(surface_vulkan_service, render_api_to_string(render_api::vulkan))
+		RATS_ENGINE_SERVICE(surface_vulkan_service_old, render_api_to_string(render_api::vulkan))
 	
 	public:
 

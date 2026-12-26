@@ -1,8 +1,8 @@
 #include <engine/core_engine.h>
 
 #include <engine/engine_event_listener.h>
-#include <engine/render/render_service.h>
-#include <engine/render/surface_service.h>
+#include <engine/render/render_service_old.h>
+#include <engine/render/surface_service_old.h>
 #include <engine/utils/macro/defer.h>
 
 namespace engine
@@ -46,8 +46,8 @@ namespace engine
         log_info("Engine initialized successfully");
 
         log("Game loop started");
-        auto& surfaceBackendService = surface_backend_service::instance();
-        auto& renderService = render_service::instance();
+        auto& surfaceBackendService = surface_backend_service_old::instance();
+        auto& renderService = render_service_old::instance();
 
         while (!m_signalShutdown)
         {
@@ -74,13 +74,13 @@ namespace engine
     }
     void core_engine::register_services(registration_old::service_storage& storage)
     {
-        storage.register_service<surface_service>()
+        storage.register_service<surface_service_old>()
             .allocator(allocate_surface_service)
-            .init_before<surface_backend_service>();
-        storage.register_service<surface_backend_service>()
+            .init_before<surface_backend_service_old>();
+        storage.register_service<surface_backend_service_old>()
             .allocator(allocate_surface_backend_service)
-            .init_before<render_service>();
-        storage.register_service<render_service>()
+            .init_before<render_service_old>();
+        storage.register_service<render_service_old>()
             .allocator(allocate_render_service);
     }
     bool core_engine::init_services(registration_old::service_storage& storage)
@@ -152,9 +152,9 @@ namespace engine
     {
         log("Clearing engine...");
 
-        m_serviceInstances[surface_service::type()]->service_clear();
-        m_serviceInstances[surface_backend_service::type()]->service_clear();
-        m_serviceInstances[render_service::type()]->service_clear();
+        m_serviceInstances[surface_service_old::type()]->service_clear();
+        m_serviceInstances[surface_backend_service_old::type()]->service_clear();
+        m_serviceInstances[render_service_old::type()]->service_clear();
         for (auto& service : m_serviceInstances)
         {
             delete service;

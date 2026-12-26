@@ -4,7 +4,7 @@
 #include <engine/render/vulkan/core.h>
 
 #include <engine/events.h>
-#include <engine/render/render_service.h>
+#include <engine/render/render_service_old.h>
 #include <engine/render/surface_id.h>
 
 #include <EASTL/array.h>
@@ -14,11 +14,11 @@ namespace engine
     struct vulkan_instance_created_event final : event_of<vulkan_instance_created_event> {};
     struct vulkan_device_created_event final : event_of<vulkan_device_created_event> {};
 
-    class render_vulkan_service final : public render_service
+    class render_vulkan_service_old final : public render_service_old
     {
-        friend render_service* allocate_render_service_vulkan();
+        friend render_service_old* allocate_render_service_vulkan();
 
-        RATS_ENGINE_SERVICE(render_vulkan_service, render_api_to_string(render_api::vulkan))
+        RATS_ENGINE_SERVICE(render_vulkan_service_old, render_api_to_string(render_api::vulkan))
 
     public:
 

@@ -1,7 +1,7 @@
-#include <engine/render/vulkan/render_vulkan_service.h>
+#include <engine/render/vulkan/render_vulkan_service_old.h>
 
 #include <engine/core_engine.h>
-#include <engine/render/vulkan/surface_vulkan_service.h>
+#include <engine/render/vulkan/surface_vulkan_service_old.h>
 #include <engine/render/vulkan/builder/instance_builder.h>
 #include <engine/render/vulkan/builder/device_builder.h>
 
@@ -17,11 +17,11 @@ namespace engine
 		constexpr auto MinDeviceVulkanApiVersion = vk::ApiVersion11;
 	}
 
-	RATS_ENGINE_SERVICE_IMPL(render_vulkan_service)
+	RATS_ENGINE_SERVICE_IMPL(render_vulkan_service_old)
 
-	render_service* allocate_render_service_vulkan() { return new render_vulkan_service(); }
+	render_service_old* allocate_render_service_vulkan() { return new render_vulkan_service_old(); }
 
-	bool render_vulkan_service::service_init()
+	bool render_vulkan_service_old::service_init()
 	{
 		if (!super_t::service_init())
 		{
@@ -54,7 +54,7 @@ namespace engine
 		return true;
 	}
 
-	void render_vulkan_service::service_clear()
+	void render_vulkan_service_old::service_clear()
 	{
 		if (m_ctx.m_instance != nullptr)
 		{
@@ -77,7 +77,7 @@ namespace engine
 
 			m_transferCommandPool.clear(m_ctx);
 
-			surface_service::instance().clear_surfaces();
+			surface_service_old::instance().clear_surfaces();
             m_ctx.m_device.clear();
 			m_ctx.m_instance.clear();
 		}
@@ -85,7 +85,7 @@ namespace engine
 		super_t::service_clear();
 	}
 
-	bool render_vulkan_service::create_instance()
+	bool render_vulkan_service_old::create_instance()
 	{
     	const auto& cfg = core_engine::instance().config();
 		auto instance = vulkan::instance_builder()
@@ -93,7 +93,7 @@ namespace engine
 			.set_engine_name("RatsEngine")
 			.set_application_version(0, 1, 0)
 			.set_engine_version(0, 1, 0)
-			.add_required_extensions(surface_vulkan_service::required_instance_extensions())
+			.add_required_extensions(surface_vulkan_service_old::required_instance_extensions())
 			.add_required_extensions(RequiredInstanceExtensions)
 			.set_max_vulkan_version(MaxInstanceVulkanApiVersion)
 			.build();
@@ -105,9 +105,9 @@ namespace engine
 		return true;
 	}
 
-	bool render_vulkan_service::create_device()
+	bool render_vulkan_service_old::create_device()
     {
-    	const auto mainSurface = surface_vulkan_service::instance().surface(surface_backend_service::instance().primary_surface_id());
+    	const auto mainSurface = surface_vulkan_service_old::instance().surface(surface_backend_service_old::instance().primary_surface_id());
         auto device = vulkan::device_builder()
             .add_required_extensions(RequiredDeviceExtensions)
             .set_min_vulkan_version(MinDeviceVulkanApiVersion)
@@ -124,14 +124,14 @@ namespace engine
         return true;
 	}
 
-	bool render_vulkan_service::create_command_pools()
+	bool render_vulkan_service_old::create_command_pools()
 	{
 		m_transferCommandPool = m_ctx.d().queue(vulkan::queue_type::transfer).command_pool(m_ctx,
 			vk::CommandPoolCreateFlagBits::eTransient);
 		return m_transferCommandPool.valid();
 	}
 
-	bool render_vulkan_service::create_frame_data()
+	bool render_vulkan_service_old::create_frame_data()
 	{
     	const auto& device = m_ctx.d();
     	for (auto& frame : m_framesInFlight)
@@ -170,9 +170,9 @@ namespace engine
     	return true;
 	}
 
-	bool render_vulkan_service::render()
+	bool render_vulkan_service_old::render()
 	{
-		auto& surfaceService = surface_vulkan_service::instance();
+		auto& surfaceService = surface_vulkan_service_old::instance();
 		const auto& device = m_ctx.d();
 
     	if (!prepare_next_frame())
@@ -273,7 +273,7 @@ namespace engine
 		return true;
 	}
 
-	bool render_vulkan_service::prepare_next_frame()
+	bool render_vulkan_service_old::prepare_next_frame()
     {
     	m_currentFrameIndex = (m_currentFrameIndex + 1) % m_framesInFlight.size();
     	auto& frameData = m_framesInFlight[m_currentFrameIndex];
@@ -285,10 +285,10 @@ namespace engine
     	}
 
     	frameData.commandPool.reset(m_ctx);
-    	return surface_vulkan_service::instance().recreate_outdated_swapchains(m_ctx);
+    	return surface_vulkan_service_old::instance().recreate_outdated_swapchains(m_ctx);
     }
 
-	bool render_vulkan_service::allocate_frame_swapchain_data(const surface_id requestedIndex, const surface_id surfaceId)
+	bool render_vulkan_service_old::allocate_frame_swapchain_data(const surface_id requestedIndex, const surface_id surfaceId)
 	{
     	auto& frameData = m_framesInFlight[m_currentFrameIndex];
     	if (frameData.swapchainData.size() <= requestedIndex)
@@ -314,7 +314,7 @@ namespace engine
     	return true;
 	}
 
-	bool render_vulkan_service::acquire_swapchain_image(const surface_id surfaceId, vulkan::swapchain& swapchain,
+	bool render_vulkan_service_old::acquire_swapchain_image(const surface_id surfaceId, vulkan::swapchain& swapchain,
 		const frame_swapchain_data& frameSwapchainData) const
 	{
     	const auto [acquireResult, swapchainImageIndex] = m_ctx.d()->acquireNextImage2KHR({
@@ -339,7 +339,7 @@ namespace engine
     	return true;
 	}
 
-	bool render_vulkan_service::present_swapchain(const surface_id surfaceId, vulkan::swapchain& swapchain, const vulkan::queue& queue) const
+	bool render_vulkan_service_old::present_swapchain(const surface_id surfaceId, vulkan::swapchain& swapchain, const vulkan::queue& queue) const
 	{
     	const std::uint32_t swapchainImageIndex = swapchain.image_index();
     	const auto result = queue->presentKHR({

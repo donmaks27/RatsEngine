@@ -17,7 +17,7 @@ struct fmt::formatter<vk::Result> : formatter<std::string>
 
 namespace engine
 {
-	class render_vulkan_service;
+	class render_vulkan_service_old;
 }
 
 namespace engine::vulkan
@@ -239,7 +239,7 @@ namespace engine::vulkan
 
     class context final
     {
-        friend render_vulkan_service;
+        friend render_vulkan_service_old;
 
     public:
         context() = default;

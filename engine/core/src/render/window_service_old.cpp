@@ -1,10 +1,10 @@
-#include <engine/render/window_service.h>
+#include <engine/render/window_service_old.h>
 
 namespace engine
 {
-    RATS_ENGINE_SERVICE_IMPL(window_service)
+    RATS_ENGINE_SERVICE_IMPL(window_service_old)
 
-    bool window_service::service_init()
+    bool window_service_old::service_init()
     {
         if (!super_t::service_init())
         {
@@ -17,7 +17,7 @@ namespace engine
         }
         return true;
     }
-    void window_service::service_clear()
+    void window_service_old::service_clear()
     {
         while (!m_windowData.empty())
         {
@@ -26,7 +26,7 @@ namespace engine
         super_t::service_clear();
     }
 
-    surface_id window_service::create_window(const window_create_info& info)
+    surface_id window_service_old::create_window(const window_create_info& info)
     {
         const auto surfaceId = m_surfaceIdGenerator.generate();
         if (!create_window_impl(surfaceId, info))
@@ -36,7 +36,7 @@ namespace engine
         }
         return surfaceId;
     }
-    void window_service::destroy_window(const surface_id id)
+    void window_service_old::destroy_window(const surface_id id)
     {
         if (m_windowData.count(id) != 0)
         {
@@ -45,12 +45,12 @@ namespace engine
         }
     }
 
-    bool window_service::create_window_impl(const surface_id id, const window_create_info& info)
+    bool window_service_old::create_window_impl(const surface_id id, const window_create_info& info)
     {
         m_windowData[id] = { .size = info.size };
         return true;
     }
-    void window_service::destroy_window_impl(const surface_id id)
+    void window_service_old::destroy_window_impl(const surface_id id)
     {
         destroy_surface(id);
         m_windowData.erase(id);

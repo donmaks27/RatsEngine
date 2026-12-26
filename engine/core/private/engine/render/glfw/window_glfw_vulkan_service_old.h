@@ -2,16 +2,16 @@
 
 #include <engine/core.h>
 #include <engine/render/vulkan/core.h>
-#include <engine/render/glfw/window_glfw_service.h>
+#include <engine/render/glfw/window_glfw_service_old.h>
 #include <engine/engine_event_listener.h>
 
 namespace engine
 {
-    class window_glfw_vulkan_service : public window_glfw_service, public engine_event_listener
+    class window_glfw_vulkan_service_old : public window_glfw_service_old, public engine_event_listener
     {
-        friend surface_backend_service* allocate_surface_backend_service_vulkan();
+        friend surface_backend_service_old* allocate_surface_backend_service_vulkan();
 
-        RATS_ENGINE_SERVICE(window_glfw_vulkan_service, render_api_to_string(render_api::vulkan))
+        RATS_ENGINE_SERVICE(window_glfw_vulkan_service_old, render_api_to_string(render_api::vulkan))
 
     protected:
 

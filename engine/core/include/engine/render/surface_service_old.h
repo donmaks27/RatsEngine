@@ -13,13 +13,13 @@
 
 namespace engine
 {
-	class surface_backend_service;
+	class surface_backend_service_old;
 
-	class RATS_ENGINE_EXPORT surface_service : public service_old
+	class RATS_ENGINE_EXPORT surface_service_old : public service_old
 	{
-		RATS_ENGINE_BASE_SERVICE(surface_service, "surface")
+		RATS_ENGINE_BASE_SERVICE(surface_service_old, "surface")
 
-		friend surface_backend_service;
+		friend surface_backend_service_old;
 
 	public:
 
@@ -63,9 +63,9 @@ namespace engine
 		eastl::vector_map<surface_id, surface_data> m_surfaces;
 	};
 
-	class surface_backend_service : public service_old
+	class surface_backend_service_old : public service_old
 	{
-		RATS_ENGINE_BASE_SERVICE(surface_backend_service, "surface_backend")
+		RATS_ENGINE_BASE_SERVICE(surface_backend_service_old, "surface_backend")
 
 	public:
 
@@ -80,16 +80,16 @@ namespace engine
 		virtual bool service_init() override;
 		virtual void service_clear() override;
 
-		static void destroy_surface(const surface_id id) { surface_service::instance().destroy_surface(id); }
+		static void destroy_surface(const surface_id id) { surface_service_old::instance().destroy_surface(id); }
 
 	private:
 
 		surface_id m_primarySurfaceId = invalid_surface_id;
 	};
 
-	[[nodiscard]] surface_service* allocate_surface_service_vulkan();
-	[[nodiscard]] surface_backend_service* allocate_surface_backend_service_vulkan();
+	[[nodiscard]] surface_service_old* allocate_surface_service_vulkan();
+	[[nodiscard]] surface_backend_service_old* allocate_surface_backend_service_vulkan();
 
-	[[nodiscard]] surface_service* allocate_surface_service();
-	[[nodiscard]] surface_backend_service* allocate_surface_backend_service();
+	[[nodiscard]] surface_service_old* allocate_surface_service();
+	[[nodiscard]] surface_backend_service_old* allocate_surface_backend_service();
 }

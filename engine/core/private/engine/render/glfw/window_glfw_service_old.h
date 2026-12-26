@@ -1,15 +1,15 @@
 #pragma once
 
 #include <engine/core.h>
-#include <engine/render/window_service.h>
+#include <engine/render/window_service_old.h>
 
 #include <GLFW/glfw3.h>
 
 namespace engine
 {
-    class window_glfw_service : public window_service
+    class window_glfw_service_old : public window_service_old
     {
-        RATS_ENGINE_SERVICE(window_glfw_service, "GLFW")
+        RATS_ENGINE_SERVICE(window_glfw_service_old, "GLFW")
 
     public:
 

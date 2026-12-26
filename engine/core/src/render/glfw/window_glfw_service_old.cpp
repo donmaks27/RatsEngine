@@ -1,10 +1,10 @@
-#include <engine/render/glfw/window_glfw_service.h>
+#include <engine/render/glfw/window_glfw_service_old.h>
 
 #include <engine/core_engine.h>
 
 namespace engine
 {
-    RATS_ENGINE_SERVICE_IMPL(window_glfw_service)
+    RATS_ENGINE_SERVICE_IMPL(window_glfw_service_old)
 
     namespace
     {
@@ -14,7 +14,7 @@ namespace engine
         }
     }
 
-    bool window_glfw_service::service_init()
+    bool window_glfw_service_old::service_init()
     {
         glfwSetErrorCallback(glfw_error_callback);
         if (!glfwInit())
@@ -26,13 +26,13 @@ namespace engine
         glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
         return super_t::service_init();
     }
-    void window_glfw_service::service_clear()
+    void window_glfw_service_old::service_clear()
     {
         super_t::service_clear();
         glfwTerminate();
     }
 
-    bool window_glfw_service::create_window_impl(const surface_id id, const window_create_info& info)
+    bool window_glfw_service_old::create_window_impl(const surface_id id, const window_create_info& info)
     {
         const auto& cfg = core_engine::instance().config();
 
@@ -55,7 +55,7 @@ namespace engine
         }
         return true;
     }
-    void window_glfw_service::destroy_window_impl(const surface_id id)
+    void window_glfw_service_old::destroy_window_impl(const surface_id id)
     {
         super_t::destroy_window_impl(id);
 
@@ -63,13 +63,13 @@ namespace engine
         m_windowDataGLFW.erase(id);
     }
 
-    GLFWwindow* window_glfw_service::glfw_window(const surface_id id) const
+    GLFWwindow* window_glfw_service_old::glfw_window(const surface_id id) const
     {
         const auto iter = m_windowDataGLFW.find(id);
         return iter != m_windowDataGLFW.end() ? iter->second.window : nullptr;
     }
 
-    void window_glfw_service::poll_events()
+    void window_glfw_service_old::poll_events()
     {
         glfwPollEvents();
 

@@ -1,13 +1,13 @@
 #pragma once
 
 #include <engine/core.h>
-#include <engine/render/surface_service.h>
+#include <engine/render/surface_service_old.h>
 
 namespace engine
 {
-    class window_service : public surface_backend_service
+    class window_service_old : public surface_backend_service_old
     {
-	    RATS_ENGINE_SERVICE(window_service, "window")
+	    RATS_ENGINE_SERVICE(window_service_old, "window")
 
     public:
 
