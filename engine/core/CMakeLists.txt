@@ -33,6 +33,7 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/events.h"
 	"include/engine/engine_event_listener.h"
 	"include/engine/service/service.h"
+	"include/engine/service/service_backend.h"
 	"include/engine/service/registration.h"
 	"include/engine/service/service_old.h"
 	"include/engine/render/render_api.h"

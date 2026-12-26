@@ -10,7 +10,7 @@ namespace engine
     class service_registry;
 
     template<typename T>
-    concept service_class = std::derived_from<T, service>;
+    concept service_class = std::derived_from<T, service> && !std::same_as<T, service>;
 
     template<typename T> requires service_class<T>
     [[nodiscard]] utils::type_id service_type_id() { return utils::get_type_id<std::remove_cvref_t<T>>(); }
