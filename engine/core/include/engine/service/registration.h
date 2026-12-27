@@ -43,7 +43,7 @@ namespace engine
         {
             if (m_serviceType != service_type_id<T>())
             {
-                m_initBefore.emplace_back(service_type_id<T>());
+                m_initBefore.insert(service_type_id<T>());
             }
             return *this;
         }
@@ -52,7 +52,7 @@ namespace engine
         {
             if (m_serviceType != service_type_id<T>())
             {
-                m_initAfter.emplace_back(service_type_id<T>());
+                m_initAfter.insert(service_type_id<T>());
             }
             return *this;
         }
@@ -62,7 +62,7 @@ namespace engine
         {
             if (m_serviceType != service_type_id<T>())
             {
-                m_updateBefore.emplace_back(service_type_id<T>());
+                m_updateBefore.insert(service_type_id<T>());
             }
             return *this;
         }
@@ -71,7 +71,7 @@ namespace engine
         {
             if (m_serviceType != service_type_id<T>())
             {
-                m_updateAfter.emplace_back(service_type_id<T>());
+                m_updateAfter.insert(service_type_id<T>());
             }
             return *this;
         }
@@ -158,7 +158,7 @@ namespace engine
             : service_registration(nullptr)
         {}
         explicit service_registration(const eastl::function<void(service_info&)>& registrationCallback)
-            : service_registration_base(registrationCallback, []{ return new T(); }, service_type_id<T>())
+            : service_registration_base(registrationCallback, []() -> service* { return new T(); }, service_type_id<T>())
         {}
     };
 }

@@ -6,7 +6,7 @@
 
 namespace engine
 {
-    enum class render_api : std::uint8_t { vulkan, directx12 };
+    enum class render_api : std::uint8_t { none, vulkan, directx12 };
     [[nodiscard]] constexpr std::string_view render_api_to_string(const render_api api)
     {
         switch (api)

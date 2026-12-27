@@ -6,7 +6,7 @@ namespace engine
 {
     namespace
     {
-        const auto Log = log::logger{"service_registry", logger_engine()};
+        const auto Logger = log::logger{"service_registry", logger_engine()};
 
         eastl::vector<service_info> PendingServiceInfoStorage;
         service_registry* ServiceRegistryInstance = nullptr;
@@ -42,7 +42,7 @@ namespace engine
                     });
                 if (iter == dependencies.end())
                 {
-                    Log.error("circular dependency detected");
+                    Logger.error("circular dependency detected");
                     return false;
                 }
 
@@ -66,7 +66,7 @@ namespace engine
                 });
             if (!initOrderBuilt)
             {
-                Log.error("failed to build init order");
+                Logger.error("failed to build init order");
                 return false;
             }
             const bool updateOrderBuilt = build_service_order(updateOrder, dependencies,
@@ -77,7 +77,7 @@ namespace engine
                 });
             if (!updateOrderBuilt)
             {
-                Log.error("failed to build update order");
+                Logger.error("failed to build update order");
                 return false;
             }
             return true;
@@ -88,12 +88,12 @@ namespace engine
     {
         if (!info.valid())
         {
-            Log.error("register_service: Invalid service info provided!");
+            Logger.error("register_service: Invalid service info provided!");
             return false;
         }
         if (ServiceRegistryInstance != nullptr)
         {
-            Log.warning("register_service: service registry already initialized!");
+            Logger.warning("register_service: service registry already initialized!");
             return false;
         }
 
@@ -102,7 +102,7 @@ namespace engine
         });
         if (hasService)
         {
-            Log.warning("register_service: service '{}' was already registered!", utils::get_type_name(info.type()));
+            Logger.warning("register_service: service '{}' was already registered!", utils::get_type_name(info.type()));
             return false;
         }
 
@@ -114,7 +114,7 @@ namespace engine
     {
         if (!build_service_orders(m_initOrder, m_updateOrder))
         {
-            Log.fatal("failed to build service orders");
+            Logger.fatal("failed to build service orders");
             return;
         }
 
@@ -123,7 +123,7 @@ namespace engine
         {
             if (!add_service(info))
             {
-                Log.fatal("failed to add service {}", utils::get_type_name(info.type()));
+                Logger.fatal("failed to add service {}", utils::get_type_name(info.type()));
                 clear_services();
                 ServiceRegistryInstance = nullptr;
                 return;
@@ -147,7 +147,7 @@ namespace engine
         auto* instance = info.m_allocationCallback();
         if (instance == nullptr)
         {
-            Log.fatal("failed to allocate service {}", utils::get_type_name(info.type()));
+            Logger.fatal("failed to allocate service {}", utils::get_type_name(info.type()));
             return false;
         }
         m_services[info.type()] = instance;
@@ -159,7 +159,7 @@ namespace engine
         {
             if (!m_services[type]->init_service())
             {
-                Log.fatal("failed to initialize service {}", utils::get_type_name(type));
+                Logger.fatal("failed to initialize service {}", utils::get_type_name(type));
                 return false;
             }
         }

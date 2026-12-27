@@ -10,11 +10,10 @@ namespace engine
     utils::type_storage<event_id> event::TypeIds;
 
     core_engine* core_engine::Instance = nullptr;
+    const log::logger core_engine::Logger = logger_engine();
 
     core_engine::core_engine(engine_config&& cfg)
     {
-        set_logger(logger_engine());
-
         Instance = this;
         m_engineConfig = std::move(cfg);
     }
@@ -22,7 +21,7 @@ namespace engine
     {
         if (is_started())
         {
-            log_fatal("Engine was not properly cleared before destruction!");
+            Logger.fatal("Engine was not properly cleared before destruction!");
         }
         Instance = nullptr;
     }
@@ -31,21 +30,21 @@ namespace engine
     {
         if (is_started())
         {
-            log_error("Engine already started!");
+            Logger.error("Engine already started!");
             return false;
         }
 
         RATS_ENGINE_DEFER([this] { clear_engine(); });
 
-        log("Initializing engine...");
+        Logger.log("Initializing engine...");
         if (!init_engine())
         {
-            log_fatal("Engine initialization failed!");
+            Logger.fatal("Engine initialization failed!");
             return false;
         }
-        log_info("Engine initialized successfully");
+        Logger.info("Engine initialized successfully");
 
-        log("Game loop started");
+        Logger.log("Game loop started");
         auto& surfaceBackendService = surface_backend_service_old::instance();
         auto& renderService = render_service_old::instance();
 
@@ -55,12 +54,12 @@ namespace engine
 
             if (!renderService.render())
             {
-                log_fatal("Render error!");
+                Logger.fatal("Render error!");
                 break;
             }
             surfaceBackendService.poll_events();
         }
-        log("Game loop stopped");
+        Logger.log("Game loop stopped");
         return true;
     }
 
@@ -110,7 +109,7 @@ namespace engine
             });
             if (serviceWithoutDeps.empty())
             {
-                log_fatal("Service dependencies loop detected!");
+                Logger.fatal("Service dependencies loop detected!");
                 return false;
             }
             std::ranges::copy(serviceWithoutDeps, std::back_inserter(tempServiceList));
@@ -132,7 +131,7 @@ namespace engine
             service_old* instance = allocator != nullptr ? allocator() : nullptr;
             if (instance == nullptr)
             {
-                log_fatal("Failed to allocate some service!");
+                Logger.fatal("Failed to allocate some service!");
                 return false;
             }
             m_serviceInstances[type] = instance;
@@ -142,7 +141,7 @@ namespace engine
         });
         if (!initSuccess)
         {
-            log_fatal("Failed to initialize some service!");
+            Logger.fatal("Failed to initialize some service!");
             return false;
         }
         return true;
@@ -150,7 +149,7 @@ namespace engine
 
     void core_engine::clear_engine()
     {
-        log("Clearing engine...");
+        Logger.log("Clearing engine...");
 
         m_serviceInstances[surface_service_old::type()]->service_clear();
         m_serviceInstances[surface_backend_service_old::type()]->service_clear();
@@ -162,7 +161,7 @@ namespace engine
         }
         m_serviceInitOrder.clear();
 
-        log("Engine cleared successfully");
+        Logger.log("Engine cleared successfully");
 
         m_engineStarted = false;
     }

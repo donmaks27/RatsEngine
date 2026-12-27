@@ -38,7 +38,9 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/service/service_old.h"
 	"include/engine/render/render_api.h"
 	"include/engine/render/render_service.h"
+	"include/engine/render/render_service_old.h"
 	"include/engine/render/surface_id.h"
+	"include/engine/render/surface_service_old.h"
 	"include/engine/render/surface_service.h"
 	"include/engine/utils/log.h"
 	"include/engine/utils/uuid.h"
@@ -50,15 +52,17 @@ list(APPEND RATS_ENGINE_PUBLIC_HEADERS
 	"include/engine/utils/delegate.h"
 	"include/engine/utils/macro/defer.h")
 list(APPEND RATS_ENGINE_PRIVATE_HEADERS
-	"private/engine/render/window_service.h")
+	"private/engine/render/window_service_old.h")
 list(APPEND RATS_ENGINE_SRC_FILES
 	"src/core_engine.cpp"
 	"src/service/service.cpp"
 	"src/service/registration.cpp"
 	"src/service/service_old.cpp"
 	"src/render/render_service.cpp"
+	"src/render/render_service_old.cpp"
+	"src/render/surface_service_old.cpp"
 	"src/render/surface_service.cpp"
-	"src/render/window_service.cpp")
+	"src/render/window_service_old.cpp")
 list(APPEND RATS_ENGINE_SRC_FILES_NO_PCH
 	"src/utils/eastl_operator_new.cpp"
 	"src/utils/log.cpp"
@@ -75,15 +79,19 @@ if(${RATS_ENGINE_VULKAN_ENABLE})
 		"VULKAN_HPP_NO_NODISCARD_WARNINGS=1")
 	list(APPEND RATS_ENGINE_PRIVATE_HEADERS
 		"private/engine/render/vulkan/core.h"
-		"private/engine/render/vulkan/render_vulkan_service.h"
-		"private/engine/render/vulkan/surface_vulkan_service.h"
+		"private/engine/render/vulkan/render_vulkan_service_backend.h"
+		"private/engine/render/vulkan/surface_vulkan_service_backend.h"
+		"private/engine/render/vulkan/render_vulkan_service_old.h"
+		"private/engine/render/vulkan/surface_vulkan_service_old.h"
 		"private/engine/render/vulkan/builder/instance_builder.h"
 		"private/engine/render/vulkan/builder/device_builder.h"
 		"private/engine/render/vulkan/builder/swapchain_builder.h")
 	list(APPEND RATS_ENGINE_SRC_FILES
 		"src/render/vulkan/core.cpp"
-		"src/render/vulkan/render_vulkan_service.cpp"
-		"src/render/vulkan/surface_vulkan_service.cpp"
+		"src/render/vulkan/render_vulkan_service_backend.cpp"
+		"src/render/vulkan/surface_vulkan_service_backend.cpp"
+		"src/render/vulkan/render_vulkan_service_old.cpp"
+		"src/render/vulkan/surface_vulkan_service_old.cpp"
 		"src/render/vulkan/builder/instance_builder.cpp"
 		"src/render/vulkan/builder/device_builder.cpp"
 		"src/render/vulkan/builder/swapchain_builder.cpp")
@@ -95,15 +103,15 @@ if(${RATS_ENGINE_GLFW_ENABLE})
 	find_package(glfw3 CONFIG REQUIRED)
 	list(APPEND RATS_ENGINE_PRIVATE_LIBS glfw)
 	list(APPEND RATS_ENGINE_PRIVATE_HEADERS
-		"private/engine/render/glfw/window_glfw_service.h")
+		"private/engine/render/glfw/window_glfw_service_old.h")
 	list(APPEND RATS_ENGINE_SRC_FILES
-		"src/render/glfw/window_glfw_service.cpp")
+		"src/render/glfw/window_glfw_service_old.cpp")
 
 	if(${RATS_ENGINE_VULKAN_ENABLE})
 		list(APPEND RATS_ENGINE_PRIVATE_HEADERS
-			"private/engine/render/glfw/window_glfw_vulkan_service.h")
+			"private/engine/render/glfw/window_glfw_vulkan_service_old.h")
 		list(APPEND RATS_ENGINE_SRC_FILES
-			"src/render/glfw/window_glfw_vulkan_service.cpp")
+			"src/render/glfw/window_glfw_vulkan_service_old.cpp")
 	endif()
 
 endif()

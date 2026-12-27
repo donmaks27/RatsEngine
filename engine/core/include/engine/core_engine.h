@@ -16,7 +16,7 @@ namespace engine
         render_api renderApi = render_api::vulkan;
     };
 
-    class RATS_ENGINE_EXPORT core_engine : public log::logger_container
+    class RATS_ENGINE_EXPORT core_engine
     {
     protected:
         explicit core_engine(engine_config&& cfg);
@@ -40,6 +40,8 @@ namespace engine
         void signal_shutdown() { m_signalShutdown = true; }
 
     protected:
+
+        static const log::logger Logger;
 
         virtual void register_services(registration_old::service_storage& storage);
 

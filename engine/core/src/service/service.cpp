@@ -2,9 +2,10 @@
 
 namespace engine
 {
+    const log::logger service::Logger{"service"};
+
     bool service::init_service()
     {
-        set_logger(create_service_logger());
         return true;
     }
 

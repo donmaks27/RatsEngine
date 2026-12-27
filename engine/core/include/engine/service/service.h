@@ -15,7 +15,7 @@ namespace engine
     template<typename T> requires service_class<T>
     [[nodiscard]] utils::type_id service_type_id() { return utils::get_type_id<std::remove_cvref_t<T>>(); }
 
-    class RATS_ENGINE_EXPORT service : public utils::enable_super_t<service>, public log::logger_container
+    class RATS_ENGINE_EXPORT service : public utils::enable_super_t<service>
     {
         friend service_registry;
 
@@ -30,7 +30,7 @@ namespace engine
 
     protected:
 
-        [[nodiscard]] virtual log::logger create_service_logger() { return log::logger{"service"}; }
+        static const log::logger Logger;
 
         [[nodiscard]] virtual bool init_service();
         virtual void clear_service();

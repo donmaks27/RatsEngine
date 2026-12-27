@@ -5,8 +5,8 @@
 
 namespace engine
 {
-    template<typename T> requires service_class<T>
-    class RATS_ENGINE_EXPORT service_backend : public log::logger_container
+    template<service_class T>
+    class RATS_ENGINE_EXPORT service_backend : public utils::enable_super_t<service_backend<T>>
     {
         friend T;
 
@@ -27,13 +27,9 @@ namespace engine
 
     protected:
 
-        [[nodiscard]] virtual log::logger create_backend_logger() { return log::logger{"service_backend"}; }
+        inline static const log::logger Logger{"service_backend"};
 
-        [[nodiscard]] virtual bool init_backend()
-        {
-            set_logger(create_backend_logger());
-            return true;
-        }
+        [[nodiscard]] virtual bool init_backend() { return true; }
         virtual void clear_backend() {}
 
     private:

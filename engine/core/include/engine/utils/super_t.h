@@ -1,7 +1,5 @@
 #pragma once
 
-#include <engine/core.h>
-
 namespace engine::utils
 {
     template<typename T>
@@ -16,4 +14,5 @@ namespace engine::utils
     public:                             \
         using super_t = this_t;         \
     protected:                          \
-        using this_t = ThisClass;
+        using this_t = ThisClass;       \
+    private:
