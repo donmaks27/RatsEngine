@@ -14,7 +14,7 @@ namespace engine
 
     protected:
 
-        static const log::logger Logger;
+        inline static const log::logger Logger{"render", super_t::Logger};
 
     private:
 
@@ -27,10 +27,10 @@ namespace engine
         RATS_ENGINE_SUPER_T(render_service_backend)
 
     protected:
-        explicit render_service_backend(render_service* service)
+        explicit render_service_backend(service_t* service)
             : super_t(service)
         {}
 
-        static const log::logger Logger;
+        inline static const log::logger Logger{"render", super_t::Logger};
     };
 }

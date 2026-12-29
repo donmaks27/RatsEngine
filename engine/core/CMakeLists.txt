@@ -25,49 +25,49 @@ list(APPEND RATS_ENGINE_PRIVATE_LIBS)
 list(APPEND RATS_ENGINE_PUBLIC_DEFINITIONS)
 list(APPEND RATS_ENGINE_PRIVATE_DEFINITIONS)
 list(APPEND RATS_ENGINE_PRIVATE_PCH
-	"src/pch.h")
+	src/pch.h)
 list(APPEND RATS_ENGINE_PUBLIC_HEADERS
-	"include/engine/core.h"
-	"include/engine/eastl_config.h"
-	"include/engine/core_engine.h"
-	"include/engine/events.h"
-	"include/engine/engine_event_listener.h"
-	"include/engine/service/service.h"
-	"include/engine/service/service_backend.h"
-	"include/engine/service/registration.h"
-	"include/engine/service/service_old.h"
-	"include/engine/render/render_api.h"
-	"include/engine/render/render_service.h"
-	"include/engine/render/render_service_old.h"
-	"include/engine/render/surface_id.h"
-	"include/engine/render/surface_service_old.h"
-	"include/engine/render/surface_service.h"
-	"include/engine/utils/log.h"
-	"include/engine/utils/uuid.h"
-	"include/engine/utils/id.h"
-	"include/engine/utils/type_id.h"
-	"include/engine/utils/super_t.h"
-	"include/engine/utils/type_storage.h"
-	"include/engine/utils/method_ptr.h"
-	"include/engine/utils/delegate.h"
-	"include/engine/utils/macro/defer.h")
+	include/engine/core.h
+	include/engine/eastl_config.h
+	include/engine/core_engine.h
+	include/engine/events.h
+	include/engine/engine_event_listener.h
+	include/engine/service/service.h
+	include/engine/service/service_backend.h
+	include/engine/service/registration.h
+	include/engine/service/service_old.h
+	include/engine/render/render_api.h
+	include/engine/render/render_service.h
+	include/engine/render/render_service_old.h
+	include/engine/render/surface_id.h
+	include/engine/render/surface_service_old.h
+	include/engine/render/surface_service.h
+	include/engine/utils/log.h
+	include/engine/utils/uuid.h
+	include/engine/utils/id.h
+	include/engine/utils/type_id.h
+	include/engine/utils/super_t.h
+	include/engine/utils/type_storage.h
+	include/engine/utils/method_ptr.h
+	include/engine/utils/delegate.h
+	include/engine/utils/macro/defer.h)
 list(APPEND RATS_ENGINE_PRIVATE_HEADERS
-	"private/engine/render/window_service_old.h")
+	private/engine/render/window_service_old.h)
 list(APPEND RATS_ENGINE_SRC_FILES
-	"src/core_engine.cpp"
-	"src/service/service.cpp"
-	"src/service/registration.cpp"
-	"src/service/service_old.cpp"
-	"src/render/render_service.cpp"
-	"src/render/render_service_old.cpp"
-	"src/render/surface_service_old.cpp"
-	"src/render/surface_service.cpp"
-	"src/render/window_service_old.cpp")
+	src/core_engine.cpp
+	src/service/service.cpp
+	src/service/registration.cpp
+	src/service/service_old.cpp
+	src/render/render_service.cpp
+	src/render/render_service_old.cpp
+	src/render/surface_service_old.cpp
+	src/render/surface_service.cpp
+	src/render/window_service_old.cpp)
 list(APPEND RATS_ENGINE_SRC_FILES_NO_PCH
-	"src/utils/eastl_operator_new.cpp"
-	"src/utils/log.cpp"
-	"src/utils/type_id.cpp"
-	"src/utils/uuid.cpp")
+	src/utils/eastl_operator_new.cpp
+	src/utils/log.cpp
+	src/utils/type_id.cpp
+	src/utils/uuid.cpp)
 
 if(${RATS_ENGINE_VULKAN_ENABLE})
 
@@ -78,23 +78,23 @@ if(${RATS_ENGINE_VULKAN_ENABLE})
 		"VULKAN_HPP_NO_EXCEPTIONS=1"
 		"VULKAN_HPP_NO_NODISCARD_WARNINGS=1")
 	list(APPEND RATS_ENGINE_PRIVATE_HEADERS
-		"private/engine/render/vulkan/core.h"
-		"private/engine/render/vulkan/render_vulkan_service_backend.h"
-		"private/engine/render/vulkan/surface_vulkan_service_backend.h"
-		"private/engine/render/vulkan/render_vulkan_service_old.h"
-		"private/engine/render/vulkan/surface_vulkan_service_old.h"
-		"private/engine/render/vulkan/builder/instance_builder.h"
-		"private/engine/render/vulkan/builder/device_builder.h"
-		"private/engine/render/vulkan/builder/swapchain_builder.h")
+		private/engine/render/vulkan/core.h
+		private/engine/render/vulkan/vulkan_render_service_backend.h
+		private/engine/render/vulkan/vulkan_surface_service_backend.h
+		private/engine/render/vulkan/render_vulkan_service_old.h
+		private/engine/render/vulkan/surface_vulkan_service_old.h
+		private/engine/render/vulkan/builder/instance_builder.h
+		private/engine/render/vulkan/builder/device_builder.h
+		private/engine/render/vulkan/builder/swapchain_builder.h)
 	list(APPEND RATS_ENGINE_SRC_FILES
-		"src/render/vulkan/core.cpp"
-		"src/render/vulkan/render_vulkan_service_backend.cpp"
-		"src/render/vulkan/surface_vulkan_service_backend.cpp"
-		"src/render/vulkan/render_vulkan_service_old.cpp"
-		"src/render/vulkan/surface_vulkan_service_old.cpp"
-		"src/render/vulkan/builder/instance_builder.cpp"
-		"src/render/vulkan/builder/device_builder.cpp"
-		"src/render/vulkan/builder/swapchain_builder.cpp")
+		src/render/vulkan/core.cpp
+		src/render/vulkan/vulkan_render_service_backend.cpp
+		src/render/vulkan/vulkan_surface_service_backend.cpp
+		src/render/vulkan/render_vulkan_service_old.cpp
+		src/render/vulkan/surface_vulkan_service_old.cpp
+		src/render/vulkan/builder/instance_builder.cpp
+		src/render/vulkan/builder/device_builder.cpp
+		src/render/vulkan/builder/swapchain_builder.cpp)
 
 endif()
 
@@ -103,15 +103,19 @@ if(${RATS_ENGINE_GLFW_ENABLE})
 	find_package(glfw3 CONFIG REQUIRED)
 	list(APPEND RATS_ENGINE_PRIVATE_LIBS glfw)
 	list(APPEND RATS_ENGINE_PRIVATE_HEADERS
-		"private/engine/render/glfw/window_glfw_service_old.h")
+		private/engine/render/glfw/window_glfw_service_old.h
+		private/engine/render/glfw/glfw_surface_provider.h)
 	list(APPEND RATS_ENGINE_SRC_FILES
-		"src/render/glfw/window_glfw_service_old.cpp")
+		src/render/glfw/window_glfw_service_old.cpp
+		src/render/glfw/glfw_surface_provider.cpp)
 
 	if(${RATS_ENGINE_VULKAN_ENABLE})
 		list(APPEND RATS_ENGINE_PRIVATE_HEADERS
-			"private/engine/render/glfw/window_glfw_vulkan_service_old.h")
+			private/engine/render/glfw/window_glfw_vulkan_service_old.h
+			private/engine/render/glfw/vulkan_glfw_surface_provider.h)
 		list(APPEND RATS_ENGINE_SRC_FILES
-			"src/render/glfw/window_glfw_vulkan_service_old.cpp")
+			src/render/glfw/window_glfw_vulkan_service_old.cpp
+			src/render/glfw/vulkan_glfw_surface_provider.cpp)
 	endif()
 
 endif()
@@ -127,33 +131,33 @@ target_compile_definitions(rats-engine
 set_target_properties(rats-engine PROPERTIES 
 	CXX_VISIBILITY_PRESET hidden
 	VISIBILITY_INLINES_HIDDEN ON)
-generate_export_header(rats-engine EXPORT_FILE_NAME "${CMAKE_CURRENT_BINARY_DIR}/include/engine/engine_export.h")
+generate_export_header(rats-engine EXPORT_FILE_NAME ${CMAKE_CURRENT_BINARY_DIR}/include/engine/engine_export.h)
 configure_file(
-	"cmake/configs/config.h.in"
-	"${CMAKE_CURRENT_BINARY_DIR}/include/engine/config.h"
+	cmake/configs/config.h.in
+	${CMAKE_CURRENT_BINARY_DIR}/include/engine/config.h
 	@ONLY)
 configure_file(
-	"cmake/configs/private_config.h.in"
-	"${CMAKE_CURRENT_BINARY_DIR}/private/engine/private_config.h"
+	cmake/configs/private_config.h.in
+	${CMAKE_CURRENT_BINARY_DIR}/private/engine/private_config.h
 	@ONLY)
 configure_file(
-	"cmake/configs/private_config_macro.h.in"
-	"${CMAKE_CURRENT_BINARY_DIR}/private/engine/private_config_macro.h"
+	cmake/configs/private_config_macro.h.in
+	${CMAKE_CURRENT_BINARY_DIR}/private/engine/private_config_macro.h
 	@ONLY)
 target_include_directories(rats-engine
-	PUBLIC "include" "${CMAKE_CURRENT_BINARY_DIR}/include"
-	PRIVATE "private" "${CMAKE_CURRENT_BINARY_DIR}/private")
+	PUBLIC include ${CMAKE_CURRENT_BINARY_DIR}/include
+	PRIVATE private ${CMAKE_CURRENT_BINARY_DIR}/private)
 
 target_precompile_headers(rats-engine PRIVATE ${RATS_ENGINE_PRIVATE_PCH})
 target_sources(rats-engine PUBLIC
 	FILE_SET public_headers
 		TYPE HEADERS
-		BASE_DIRS "include"
+		BASE_DIRS include
 		FILES ${RATS_ENGINE_PUBLIC_HEADERS})
 target_sources(rats-engine PRIVATE
 		FILE_SET private_headers
 		TYPE HEADERS
-		BASE_DIRS "private"
+		BASE_DIRS private
 		FILES ${RATS_ENGINE_PRIVATE_HEADERS})
 target_sources(rats-engine PRIVATE ${RATS_ENGINE_SRC_FILES} ${RATS_ENGINE_SRC_FILES_NO_PCH})
 set_source_files_properties(${RATS_ENGINE_SRC_FILES_NO_PCH} PROPERTIES

@@ -15,7 +15,7 @@ namespace engine
 
     protected:
 
-        static const log::logger Logger;
+        inline static const log::logger Logger{"surface", super_t::Logger};
 
     private:
 
@@ -29,11 +29,11 @@ namespace engine
         RATS_ENGINE_SUPER_T(surface_service_backend)
 
     protected:
-        explicit surface_service_backend(surface_service* service)
-            : service_backend(service)
+        explicit surface_service_backend(service_t* service)
+            : super_t(service)
         {}
 
-        static const log::logger Logger;
+        inline static const log::logger Logger{"surface", super_t::Logger};
     };
 
     class RATS_ENGINE_EXPORT surface_provider_service_backend : public service_backend<surface_service>
@@ -41,10 +41,10 @@ namespace engine
         RATS_ENGINE_SUPER_T(surface_provider_service_backend)
 
     protected:
-        explicit surface_provider_service_backend(surface_service* service)
-            : service_backend(service)
+        explicit surface_provider_service_backend(service_t* service)
+            : super_t(service)
         {}
 
-        static const log::logger Logger;
+        inline static const log::logger Logger{"surface_provider", super_t::Logger};
     };
 }

@@ -10,8 +10,12 @@ namespace engine
     {
         friend T;
 
+    public:
+
+        using service_t = T;
+
     protected:
-        explicit service_backend(T* serviceInstance)
+        explicit service_backend(service_t* serviceInstance)
             : m_serviceInstance(serviceInstance)
         {}
     public:
@@ -34,6 +38,6 @@ namespace engine
 
     private:
 
-        T* m_serviceInstance = nullptr;
+        service_t* m_serviceInstance = nullptr;
     };
 }

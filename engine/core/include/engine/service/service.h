@@ -30,7 +30,7 @@ namespace engine
 
     protected:
 
-        static const log::logger Logger;
+        static constexpr log::logger Logger{"service"};
 
         [[nodiscard]] virtual bool init_service();
         virtual void clear_service();
