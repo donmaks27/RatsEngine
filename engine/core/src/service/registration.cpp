@@ -1,6 +1,7 @@
 #include <engine/service/registration.h>
 
 #include <algorithm>
+#include <ranges>
 
 namespace engine
 {
@@ -167,11 +168,14 @@ namespace engine
     }
     void service_registry::clear_services()
     {
-        for (const auto& [type, service] : m_services)
+        for (const auto type : m_initOrder | std::ranges::views::reverse)
         {
+            auto* service = m_services[type];
             service->clear_service();
             delete service;
         }
         m_services.clear();
+        m_initOrder.clear();
+        m_updateOrder.clear();
     }
 }

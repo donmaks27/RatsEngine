@@ -69,8 +69,9 @@ list(APPEND RATS_ENGINE_SRC_FILES_NO_PCH
 	src/utils/type_id.cpp
 	src/utils/uuid.cpp)
 
+list(APPEND RATS_ENGINE_SRC_FILES
+	src/render/vulkan/vulkan_main.cpp)
 if(${RATS_ENGINE_VULKAN_ENABLE})
-
 	find_package(Vulkan REQUIRED)
 	list(APPEND RATS_ENGINE_PRIVATE_LIBS Vulkan::Vulkan)
 	list(APPEND RATS_ENGINE_PRIVATE_DEFINITIONS
@@ -95,11 +96,9 @@ if(${RATS_ENGINE_VULKAN_ENABLE})
 		src/render/vulkan/builder/instance_builder.cpp
 		src/render/vulkan/builder/device_builder.cpp
 		src/render/vulkan/builder/swapchain_builder.cpp)
-
 endif()
 
 if(${RATS_ENGINE_GLFW_ENABLE})
-
 	find_package(glfw3 CONFIG REQUIRED)
 	list(APPEND RATS_ENGINE_PRIVATE_LIBS glfw)
 	list(APPEND RATS_ENGINE_PRIVATE_HEADERS
@@ -109,6 +108,9 @@ if(${RATS_ENGINE_GLFW_ENABLE})
 		src/render/glfw/window_glfw_service_old.cpp
 		src/render/glfw/glfw_surface_provider.cpp)
 
+
+	list(APPEND RATS_ENGINE_SRC_FILES
+		src/render/glfw/vulkan_main.cpp)
 	if(${RATS_ENGINE_VULKAN_ENABLE})
 		list(APPEND RATS_ENGINE_PRIVATE_HEADERS
 			private/engine/render/glfw/window_glfw_vulkan_service_old.h
@@ -117,7 +119,6 @@ if(${RATS_ENGINE_GLFW_ENABLE})
 			src/render/glfw/window_glfw_vulkan_service_old.cpp
 			src/render/glfw/vulkan_glfw_surface_provider.cpp)
 	endif()
-
 endif()
 
 add_library(rats-engine SHARED)

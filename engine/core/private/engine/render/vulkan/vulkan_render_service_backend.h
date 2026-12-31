@@ -5,7 +5,7 @@
 
 namespace engine
 {
-    class vulkan_render_service_backend : public render_service_backend
+    class vulkan_render_service_backend final : public render_service_backend
     {
         RATS_ENGINE_SUPER_T(vulkan_render_service_backend)
 

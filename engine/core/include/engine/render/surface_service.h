@@ -17,11 +17,20 @@ namespace engine
 
         inline static const log::logger Logger{"surface", super_t::Logger};
 
+        virtual bool init_service() override;
+        virtual void clear_service() override;
+
     private:
 
         surface_service_backend* m_backend = nullptr;
         surface_provider_service_backend* m_providerBackend = nullptr;
-        render_api m_renderApi = render_api::none;
+        render_api m_currentApi = render_api::none;
+
+        surface_service_backend* create_service_backend(render_api api);
+        surface_service_backend* create_vulkan_service_backend();
+
+        surface_provider_service_backend* create_provider_service_backend(render_api api);
+        surface_provider_service_backend* create_vulkan_provider_service_backend();
     };
 
     class RATS_ENGINE_EXPORT surface_service_backend : public service_backend<surface_service>
